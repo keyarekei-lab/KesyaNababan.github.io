@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Titik Beku Larutan</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #dff6ff, #e8eaff);
+    min-height: 100vh;
+    padding: 30px 15px;
+    color: #24334a;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    color: #2864a8;
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #68778b;
+    font-size: 14px;
+}
+
+.formula {
+    background: #eaf4ff;
+    padding: 18px;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 25px;
+    color: #2463a5;
+}
+
+.formula h2 {
+    font-size: 25px;
+    margin-top: 8px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd7e4;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #4389d5;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: #2876c7;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    margin-top: 22px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #195a9e;
+}
+
+.reset {
+    background: #e7edf5;
+    color: #34445b;
+    margin-top: 10px;
+}
+
+.reset:hover {
+    background: #d5dfeb;
+}
+
+.result {
+    display: none;
+    margin-top: 25px;
+    padding: 20px;
+    background: #f0f8ff;
+    border-radius: 12px;
+    border-left: 5px solid #2876c7;
+}
+
+.result h3 {
+    color: #2163a5;
+    margin-bottom: 15px;
+}
+
+.result p {
+    margin: 10px 0;
+    line-height: 1.5;
+}
+
+.final {
+    background: #dceeff;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+    text-align: center;
+}
+
+.final strong {
+    font-size: 24px;
+    color: #155b9d;
+}
+
+.error {
+    color: #d32f2f;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 12px;
+    color: #8391a4;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>❄️ Kalkulator Titik Beku</h1>
+    <p>Kalkulator Sifat Koligatif Larutan Kimia</p>
+</header>
+
+<div class="formula">
+    <p>Rumus Penurunan Titik Beku</p>
+    <h2>ΔTf = i × Kf × m</h2>
+</div>
+
+<label>Massa Zat Terlarut (gram)</label>
+<input type="number" id="massa" placeholder="Contoh: 18">
+
+<label>Mr Zat Terlarut (g/mol)</label>
+<input type="number" id="mr" placeholder="Contoh: 180">
+
+<label>Massa Pelarut (gram)</label>
+<input type="number" id="pelarut" placeholder="Contoh: 500">
+
+<label>Konstanta Kf (°C/m)</label>
+<input type="number" id="kf" step="any" placeholder="Contoh: 1.86">
+
+<label>Faktor Van't Hoff (i)</label>
+<input type="number" id="faktor" step="any" value="1">
+
+<label>Titik Beku Pelarut Murni (°C)</label>
+<input type="number" id="titik" step="any" value="0">
+
+<button onclick="hitung()">Hitung Titik Beku</button>
+<button class="reset" onclick="resetForm()">Reset</button>
+
+<p class="error" id="error"></p>
+
+<div class="result" id="hasil">
+    <h3>📊 Hasil Perhitungan</h3>
+
+    <p id="mol"></p>
+    <p id="molalitas"></p>
+    <p id="penurunan"></p>
+    <p id="proses"></p>
+
+    <div class="final">
+        <p>Titik Beku Larutan</p>
+        <strong id="akhir"></strong>
+    </div>
+</div>
+
+<footer>
+    Kalkulator Kimia | Sifat Koligatif Larutan
+</footer>
+
+</div>
+
+<script>
+function hitung() {
+
+    const massa = Number(document.getElementById("massa").value);
+    const mr = Number(document.getElementById("mr").value);
+    const pelarut = Number(document.getElementById("pelarut").value);
+    const kf = Number(document.getElementById("kf").value);
+    const faktor = Number(document.getElementById("faktor").value);
+    const titik = Number(document.getElementById("titik").value);
+
+    const error = document.getElementById("error");
+    const hasil = document.getElementById("hasil");
+
+    error.innerText = "";
+    hasil.style.display = "none";
+
+    if (
+        document.getElementById("massa").value === "" ||
+        document.getElementById("mr").value === "" ||
+        document.getElementById("pelarut").value === "" ||
+        document.getElementById("kf").value === "" ||
+        document.getElementById("faktor").value === "" ||
+        document.getElementById("titik").value === "" ||
+        ![massa, mr, pelarut, kf, faktor, titik].every(Number.isFinite) ||
+        massa <= 0 || mr <= 0 || pelarut <= 0 ||
+        kf < 0 || faktor <= 0
+    ) {
+        error.innerText =
+        "Masukkan semua nilai dengan benar. Massa, Mr, pelarut, dan faktor i harus positif.";
+        return;
+    }
+
+    // Menghitung mol zat terlarut
+    const mol = massa / mr;
+
+    // Menghitung molalitas
+    const m = mol / (pelarut / 1000);
+
+    // Menghitung penurunan titik beku
+    const deltaTf = faktor * kf * m;
+
+    // Menghitung titik beku larutan
+    const tf = titik - deltaTf;
+
+    const format = (angka) => angka.toFixed(4);
+
+    document.getElementById("mol").innerHTML =
+        "Mol zat terlarut = " + format(mol) + " mol";
+
+    document.getElementById("molalitas").innerHTML =
+        "Molalitas = " + format(m) + " mol/kg";
+
+    document.getElementById("penurunan").innerHTML =
+        "Penurunan titik beku (ΔTf) = " +
+        format(deltaTf) + " °C";
+
+    document.getElementById("proses").innerHTML =
+        "Tf = " + titik + " - " + format(deltaTf);
+
+    document.getElementById("akhir").innerText =
+        format(tf) + " °C";
+
+    hasil.style.display = "block";
+}
+
+function resetForm() {
+    document.querySelectorAll("input").forEach(input => {
+        input.value = "";
+    });
+
+    document.getElementById("faktor").value = "1";
+    document.getElementById("titik").value = "0";
+    document.getElementById("hasil").style.display = "none";
+    document.getElementById("error").innerText = "";
+}
+</script>
+
+</body>
+</html>
